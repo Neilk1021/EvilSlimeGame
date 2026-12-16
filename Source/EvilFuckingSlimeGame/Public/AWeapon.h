@@ -14,9 +14,7 @@ class EVILFUCKINGSLIMEGAME_API AAWeapon : public AActor
 	GENERATED_BODY()
 	
 private:
-	float _timeSinceLastBullet = 0; 
-	float _timePerBullet = 1;
-	
+
 public:	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="Projectile")
 	TSubclassOf<AAProjectile> ProjectileClass;
@@ -26,7 +24,7 @@ public:
 	
 	
 	UFUNCTION()
-	void SpawnBullet();
+	void SpawnBullet(const FVector & spawnDirection);
 
 protected:
 	// Called when the game starts or when spawned

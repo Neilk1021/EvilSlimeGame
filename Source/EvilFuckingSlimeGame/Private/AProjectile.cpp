@@ -16,6 +16,16 @@ AAProjectile::AAProjectile()
 	Collision->SetCollisionProfileName(TEXT("BlockAll")); // or your custom Projectile profile
 	SetRootComponent(Collision);
 	
+	
+	AActor* Shooter = GetInstigator();
+	if (!Shooter) return;
+
+	Collision->IgnoreActorWhenMoving(Shooter, true);
+	if (UPrimitiveComponent* ShooterRoot = Cast<UPrimitiveComponent>(Shooter->GetRootComponent()))
+	{
+		ShooterRoot->IgnoreActorWhenMoving(this, true);
+	}
+	
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	Mesh->SetupAttachment(RootComponent);
 	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);

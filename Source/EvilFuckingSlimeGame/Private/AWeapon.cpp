@@ -13,7 +13,7 @@ AAWeapon::AAWeapon()
 
 }
 
-void AAWeapon::SpawnBullet()
+void AAWeapon::SpawnBullet(const FVector & spawnDirection)
 {
 	const FTransform spawn (GetActorRotation(), GetActorLocation());
 	AAProjectile* Projectile = GetWorld()->SpawnActorDeferred<AAProjectile>(
@@ -26,7 +26,7 @@ void AAWeapon::SpawnBullet()
 	
 	if (Projectile)
 	{
-		Projectile->InitBullet(GetActorForwardVector() * 1000);
+		Projectile->InitBullet(spawnDirection.GetSafeNormal() * 1000);
 		Projectile->FinishSpawning(spawn);
 	}
 }
@@ -42,13 +42,5 @@ void AAWeapon::BeginPlay()
 void AAWeapon::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-	
-	_timeSinceLastBullet += DeltaTime;
-	if (_timePerBullet < _timeSinceLastBullet)
-	{
-		SpawnBullet();
-		_timeSinceLastBullet = 0;
-	}
-
 }
 
