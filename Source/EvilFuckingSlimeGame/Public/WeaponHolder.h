@@ -18,6 +18,9 @@ class EVILFUCKINGSLIMEGAME_API UWeaponHolder : public UActorComponent
 	
 	UPROPERTY();
 	TObjectPtr<AAWeapon> CurrentWeapon;
+	
+	UPROPERTY();
+	TObjectPtr<APlayerController> PlayerController;
 
 public:	
 	// Sets default values for this component's properties

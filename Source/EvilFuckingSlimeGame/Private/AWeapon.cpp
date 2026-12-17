@@ -13,7 +13,7 @@ AAWeapon::AAWeapon()
 
 }
 
-void AAWeapon::SpawnBullet(const FVector & spawnDirection)
+void AAWeapon::SpawnBullet(const FVector & aimPoint)
 {
 	const FTransform spawn (GetActorRotation(), GetActorLocation());
 	AAProjectile* Projectile = GetWorld()->SpawnActorDeferred<AAProjectile>(
@@ -26,7 +26,8 @@ void AAWeapon::SpawnBullet(const FVector & spawnDirection)
 	
 	if (Projectile)
 	{
-		Projectile->InitBullet(spawnDirection.GetSafeNormal() * 1000);
+		FVector dir = (aimPoint - spawn.GetLocation()).GetSafeNormal();
+		Projectile->InitBullet(dir * 1000);
 		Projectile->FinishSpawning(spawn);
 	}
 }

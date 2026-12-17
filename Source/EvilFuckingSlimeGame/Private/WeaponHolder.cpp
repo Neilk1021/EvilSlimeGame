@@ -33,7 +33,24 @@ void UWeaponHolder::Shoot()
 		return;
 	}
 	
-	CurrentWeapon->SpawnBullet(GetOwner()->GetActorForwardVector());
+	if (PlayerController)
+	{
+		FVector CamLoc; FRotator CamRot;
+		PlayerController->GetPlayerViewPoint(CamLoc, CamRot);	
+		
+		const FVector TraceEnd = CamLoc + CamRot.Vector() * 10000.f;
+		FHitResult Hit;
+		FCollisionQueryParams Q;
+		Q.AddIgnoredActor(GetOwner<APawn>());
+		Q.AddIgnoredActor(CurrentWeapon);
+
+		const FVector AimPoint = GetWorld()->LineTraceSingleByChannel(Hit, CamLoc, TraceEnd, ECC_Visibility, Q)
+			? Hit.ImpactPoint
+			: TraceEnd;
+		
+		
+		CurrentWeapon->SpawnBullet(AimPoint);
+	}
 }
 
 void UWeaponHolder::LoadWeapon(AAWeapon* Weapon)
@@ -52,19 +69,19 @@ void UWeaponHolder::LoadWeapon(AAWeapon* Weapon)
 		CurrentWeapon->Destroy();
 	}
 	
-	USkeletalMeshComponent* AttachMesh =
-		Character->FindComponentByTag<USkeletalMeshComponent>(TEXT("FirstPerson"));
+	USceneComponent* AttachMesh =
+		Character->FindComponentByTag<USceneComponent>(TEXT("WeaponCamSocket"));
 	
-	if (!AttachMesh) UE_LOG(LogTemp, Error, TEXT("Cannot find that shit boss"));
-	
-	if (!AttachMesh) AttachMesh = Character->GetMesh(); 	
+	if (AttachMesh == nullptr) UE_LOG(LogTemp, Warning, TEXT("Can't find that boss"));
 	
 	CurrentWeapon = Weapon;
 	CurrentWeapon->AttachToComponent(
 		AttachMesh, 
 		FAttachmentTransformRules::SnapToTargetNotIncludingScale, 
-		TEXT("WeaponSocket")
+		TEXT("WeaponCamSocket")
 		);
+	
+	CurrentWeapon->SetActorRelativeLocation(FVector::ZeroVector);
 	
 	CurrentWeapon->SetActorEnableCollision(false);
 	CurrentWeapon->SetOwner(Character);
@@ -91,10 +108,10 @@ void UWeaponHolder::BeginPlay()
 	LoadWeapon(Weapon);
 	
 	APawn* Pawn = GetOwner<APawn>();
-	APlayerController* player = Pawn ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
-	if (player)
+	PlayerController = Pawn ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
+	if (PlayerController)
 	{
-		if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(player->InputComponent))
+		if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PlayerController->InputComponent))
 		{
 			EIC->BindAction(FireAction, ETriggerEvent::Started,   this, &UWeaponHolder::Shoot);
 		}

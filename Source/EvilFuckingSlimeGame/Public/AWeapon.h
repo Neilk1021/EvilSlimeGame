@@ -24,7 +24,7 @@ public:
 	
 	
 	UFUNCTION()
-	void SpawnBullet(const FVector & spawnDirection);
+	void SpawnBullet(const FVector & aimPoint);
 
 protected:
 	// Called when the game starts or when spawned
