@@ -9,6 +9,7 @@
 // Sets default values
 AAProjectile::AAProjectile()
 {
+	fired = false;
 	PrimaryActorTick.bCanEverTick = true;
 	Collision = CreateDefaultSubobject<USphereComponent>(TEXT("Collision"));
 	Collision->InitSphereRadius(5.f);
@@ -34,20 +35,21 @@ AAProjectile::AAProjectile()
 void AAProjectile::InitBullet(const FVector & direction)
 {
 	_velocity = direction;
+	fired = true;
 }
 
 // Called when the game starts or when spawned
 void AAProjectile::BeginPlay()
 {
 	Super::BeginPlay();
-	
-	
 }
 
 // Called every frame
 void AAProjectile::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	
+	if (!fired) return;
 	
 	FHitResult hit; 
 	

@@ -34,6 +34,7 @@ void UWeaponHolder::StartShooting()
 	}
 	
 	CurrentWeapon->StartCharge();
+	CurrentWeapon->SpawnBullet();
 }
 
 void UWeaponHolder::Shoot()
@@ -57,8 +58,7 @@ void UWeaponHolder::Shoot()
 			? Hit.ImpactPoint
 			: TraceEnd;
 		
-		
-		CurrentWeapon->SpawnBullet(AimPoint);
+		CurrentWeapon->FireBullet(AimPoint);
 	}
 }
 

@@ -12,11 +12,10 @@ AAWeapon::AAWeapon()
 	PrimaryActorTick.bCanEverTick = true;
 }
 
-void AAWeapon::SpawnBullet(const FVector & aimPoint)
+void AAWeapon::SpawnBullet()
 {
-	Charging = false;
 	const FTransform spawn (GetActorRotation(), GetActorLocation());
-	AAProjectile* Projectile = GetWorld()->SpawnActorDeferred<AAProjectile>(
+	Projectile = GetWorld()->SpawnActorDeferred<AAProjectile>(
 	ProjectileClass,
 	spawn,
 	this,
@@ -24,14 +23,24 @@ void AAWeapon::SpawnBullet(const FVector & aimPoint)
 	ESpawnActorCollisionHandlingMethod::AlwaysSpawn
 	);
 	
+	Projectile->FinishSpawning(spawn);
+	Projectile->AttachToComponent(ProjectileSocket, FAttachmentTransformRules::KeepWorldTransform);
+	Projectile->SetActorRelativeLocation(FVector::ZeroVector);
+}
+
+void AAWeapon::FireBullet(const FVector & aimPoint)
+{
+	Charging = false;
+	const FTransform spawn (GetActorRotation(), GetActorLocation());
+	
 	if (Projectile)
 	{
 		FVector dir = (aimPoint - spawn.GetLocation()).GetSafeNormal();
-		float power = FMath::Lerp(MinFireSpeed, MaxFireSpeed, FMath::Clamp(TimeChargedUp / ChargeUpDuration, 0, 1));
-		Projectile->InitBullet(dir * power);
-		Projectile->FinishSpawning(spawn);
+		Projectile->InitBullet(dir * FMath::Lerp(MinFireSpeed, MaxFireSpeed, GetChargePower()));
 	}
 	
+	Projectile->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	Projectile = nullptr;
 	TimeChargedUp = 0;
 }
 
@@ -39,11 +48,16 @@ void AAWeapon::StartCharge() {
 	Charging = true;
 }
 
+float AAWeapon::GetChargePower()
+{
+	return FMath::Clamp(TimeChargedUp / ChargeUpDuration, 0, 1);
+}
+
 // Called when the game starts or when spawned
 void AAWeapon::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	ProjectileSocket = FindComponentByTag<USceneComponent>(TEXT("SpawnSocket"));
 }
 
 // Called every frame
@@ -53,6 +67,9 @@ void AAWeapon::Tick(float DeltaTime)
 	
 	if (Charging){
 		TimeChargedUp += DeltaTime;
+		float t = GetChargePower();
+		if (PullCurve) t = PullCurve->GetFloatValue(t);
+		ProjectileSocket->SetRelativeLocation(FMath::Lerp(FVector::ZeroVector, FVector::BackwardVector * 50, t));
 	}
 }
 

@@ -20,6 +20,11 @@ private:
 	UPROPERTY()
 	float TimeChargedUp;
 	
+	UPROPERTY()
+	TObjectPtr<AAProjectile> Projectile;
+	
+	UPROPERTY()
+	TObjectPtr<USceneComponent> ProjectileSocket;
 
 public:	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="Projectile", meta=(ClampMin=0))
@@ -34,13 +39,22 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="Projectile")
 	TSubclassOf<AAProjectile> ProjectileClass;
 	
+	UPROPERTY(EditAnywhere, Category="Charge") 
+	TObjectPtr<UCurveFloat> PullCurve;
+	
 	AAWeapon();
 	
 	UFUNCTION()
-	void SpawnBullet(const FVector & aimPoint);
+	void FireBullet(const FVector & aimPoint);
 
 	UFUNCTION()
+	void SpawnBullet(); 
+	
+	UFUNCTION()
 	void StartCharge();
+	
+	UFUNCTION()
+	float GetChargePower();
 	
 protected:
 	// Called when the game starts or when spawned

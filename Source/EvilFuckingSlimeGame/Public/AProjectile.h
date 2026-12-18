@@ -15,7 +15,11 @@ class EVILFUCKINGSLIMEGAME_API AAProjectile : public AActor
 	GENERATED_BODY()
 	
 private:
+	UPROPERTY()
 	FVector _velocity; 
+	
+	UPROPERTY()
+	bool fired; 
 	
 	UPROPERTY(EditAnywhere, Category = "Projectile")
 	float _gravityScale = 1.f;
