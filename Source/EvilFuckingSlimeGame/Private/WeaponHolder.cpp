@@ -27,6 +27,15 @@ void UWeaponHolder::HandleBeginOverlap(AActor* OverlappedActor, AActor* OtherAct
 	}
 }
 
+void UWeaponHolder::StartShooting()
+{
+	if (CurrentWeapon == nullptr || !IsValid(CurrentWeapon)){
+		return;
+	}
+	
+	CurrentWeapon->StartCharge();
+}
+
 void UWeaponHolder::Shoot()
 {
 	if (CurrentWeapon == nullptr || !IsValid(CurrentWeapon)){
@@ -113,7 +122,8 @@ void UWeaponHolder::BeginPlay()
 	{
 		if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PlayerController->InputComponent))
 		{
-			EIC->BindAction(FireAction, ETriggerEvent::Started,   this, &UWeaponHolder::Shoot);
+			EIC->BindAction(FireAction, ETriggerEvent::Started, this, &UWeaponHolder::StartShooting);
+			EIC->BindAction(FireAction, ETriggerEvent::Completed,   this, &UWeaponHolder::Shoot);
 		}
 	}
 	

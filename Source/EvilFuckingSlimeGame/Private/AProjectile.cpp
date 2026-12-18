@@ -9,7 +9,6 @@
 // Sets default values
 AAProjectile::AAProjectile()
 {
- 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 	Collision = CreateDefaultSubobject<USphereComponent>(TEXT("Collision"));
 	Collision->InitSphereRadius(5.f);
@@ -51,6 +50,9 @@ void AAProjectile::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 	
 	FHitResult hit; 
+	
+	_velocity.Z += GetWorld()->GetGravityZ() * _gravityScale * DeltaTime;
+	
 	SetActorLocation(GetActorLocation() + _velocity * DeltaTime, true, &hit);
 	
 	if (hit.bBlockingHit)

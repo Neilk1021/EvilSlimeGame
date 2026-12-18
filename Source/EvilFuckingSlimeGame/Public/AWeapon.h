@@ -14,18 +14,34 @@ class EVILFUCKINGSLIMEGAME_API AAWeapon : public AActor
 	GENERATED_BODY()
 	
 private:
+	UPROPERTY()
+	bool Charging; 
+	
+	UPROPERTY()
+	float TimeChargedUp;
+	
 
 public:	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="Projectile", meta=(ClampMin=0))
+	float MaxFireSpeed = 1000;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="Projectile", meta=(ClampMin=0))
+	float MinFireSpeed = 1;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="Projectile", meta=(ClampMin=0))
+	float ChargeUpDuration = 1;
+	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="Projectile")
 	TSubclassOf<AAProjectile> ProjectileClass;
 	
-	// Sets default values for this actor's properties
 	AAWeapon();
-	
 	
 	UFUNCTION()
 	void SpawnBullet(const FVector & aimPoint);
 
+	UFUNCTION()
+	void StartCharge();
+	
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

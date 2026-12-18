@@ -17,6 +17,9 @@ class EVILFUCKINGSLIMEGAME_API AAProjectile : public AActor
 private:
 	FVector _velocity; 
 	
+	UPROPERTY(EditAnywhere, Category = "Projectile")
+	float _gravityScale = 1.f;
+	
 public:	
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<USphereComponent> Collision;

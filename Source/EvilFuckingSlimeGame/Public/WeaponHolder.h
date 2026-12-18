@@ -36,6 +36,9 @@ public:
 	void HandleBeginOverlap(AActor* OverlappedActor, AActor* OtherActor);
 	
 	UFUNCTION()
+	void StartShooting();
+	
+	UFUNCTION()
 	void Shoot();
 	
 	UFUNCTION()
